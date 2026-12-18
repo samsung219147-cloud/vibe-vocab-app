@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-MODEL = os.getenv("OPENROUTER_MODEL", "google/gemma-4-31b-it:free")
+MODEL = os.getenv("OPENROUTER_MODEL", "z-ai/glm-5.3:free")
 URL = "https://openrouter.ai/api/v1/chat/completions"
 
 
