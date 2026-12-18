@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-MODEL = os.getenv("OPENROUTER_MODEL", "z-ai/glm-5.3:free")
+MODEL = os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
 URL = "https://openrouter.ai/api/v1/chat/completions"
 RETRY_MSG = "잠시 후 다시 시도해 주세요."
 
