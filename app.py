@@ -69,5 +69,17 @@ def make_example(word_id):
     return jsonify(item)
 
 
+@app.post("/api/quiz")
+def make_quiz():
+    words = load_words()
+    if not words:
+        return jsonify(error="먼저 단어를 저장하세요."), 400
+    try:
+        quiz = ai.parse_quiz(ai.ask(ai.quiz_prompt(words[:10])))
+    except ai.AIError as e:
+        return jsonify(error=str(e)), 502
+    return jsonify(quiz)
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

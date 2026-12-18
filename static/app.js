@@ -55,4 +55,34 @@ $("form").onsubmit = async (e) => {
   } catch (err) { $("msg").textContent = err.message; }
 };
 
+$("quiz-btn").onclick = async () => {
+  const box = $("quiz");
+  $("msg").textContent = "";
+  box.textContent = "문제를 만드는 중...";
+  try {
+    const quiz = await api("/api/quiz", { method: "POST" });
+    box.innerHTML = "";
+    quiz.forEach((q, i) => {
+      const div = document.createElement("div");
+      div.className = "q";
+      const t = document.createElement("div");
+      t.textContent = (i + 1) + ". " + q.question;
+      const res = document.createElement("div");
+      div.append(t);
+      q.choices.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.textContent = c;
+        b.className = "choice";
+        b.onclick = () => {
+          res.textContent = idx === Number(q.answer) ? "정답입니다!" : "오답입니다. 정답: " + q.choices[q.answer];
+          res.className = idx === Number(q.answer) ? "" : "err";
+        };
+        div.append(b, " ");
+      });
+      div.append(res);
+      box.append(div);
+    });
+  } catch (err) { box.textContent = ""; $("msg").textContent = err.message; }
+};
+
 refresh();
