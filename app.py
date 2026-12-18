@@ -42,6 +42,8 @@ def add_word():
     meaning = (body.get("meaning") or "").strip()
     if not word or not meaning:
         return jsonify(error="단어와 뜻을 모두 입력하세요."), 400
+    if len(word) > 50 or len(meaning) > 50:
+        return jsonify(error="단어와 뜻은 각각 50자 이하로 입력하세요."), 400
     words = load_words()
     item = {
         "id": str(int(time.time() * 1000)),
