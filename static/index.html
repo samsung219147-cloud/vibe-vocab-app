@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>영어 단어장</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 24px auto; padding: 0 12px; }
+  input { padding: 6px; margin-right: 6px; }
+  button { padding: 6px 10px; cursor: pointer; }
+  li { margin: 10px 0; padding: 8px; border: 1px solid #ccc; border-radius: 6px; list-style: none; }
+  ul { padding: 0; }
+  .ex { white-space: pre-wrap; color: #234; margin-top: 6px; }
+  .err { color: #b00; }
+  #quiz { margin-top: 16px; }
+  .q { margin: 10px 0; padding: 8px; background: #f5f5f5; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>영어 단어장</h1>
+<form id="form">
+  <input id="word" placeholder="영어 단어" autocomplete="off">
+  <input id="meaning" placeholder="뜻" autocomplete="off">
+  <button type="submit" id="add">저장</button>
+</form>
+<p id="msg" class="err"></p>
+<ul id="list"></ul>
+<script src="/static/app.js"></script>
+</body>
+</html>
