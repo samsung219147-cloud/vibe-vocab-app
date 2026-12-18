@@ -25,15 +25,15 @@ async function refresh() {
     exBtn.className = "ex-btn";
     exBtn.onclick = async () => {
       exBtn.disabled = true;
-      exBtn.textContent = "만드는 중...";
-      try { await api("/api/words/" + w.id + "/example", { method: "POST" }); refresh(); }
+      exBtn.textContent = "생성 중...";
+      try { await api("/api/words/" + w.id + "/examples", { method: "POST" }); refresh(); }
       catch (err) { $("msg").textContent = err.message; exBtn.disabled = false; exBtn.textContent = "예문 만들기"; }
     };
     li.append(title, " ", exBtn, " ", del);
-    if (w.examples) {
+    for (const e of w.examples || []) {
       const ex = document.createElement("div");
       ex.className = "ex";
-      ex.textContent = w.examples;
+      ex.textContent = e.en + "\n" + e.ko;
       li.append(ex);
     }
     ul.append(li);
@@ -58,7 +58,7 @@ $("form").onsubmit = async (e) => {
 $("quiz-btn").onclick = async () => {
   const box = $("quiz");
   $("msg").textContent = "";
-  box.textContent = "문제를 만드는 중...";
+  box.textContent = "생성 중...";
   try {
     const quiz = await api("/api/quiz", { method: "POST" });
     box.innerHTML = "";
@@ -74,7 +74,7 @@ $("quiz-btn").onclick = async () => {
         b.textContent = c;
         b.className = "choice";
         b.onclick = () => {
-          res.textContent = idx === Number(q.answer) ? "정답입니다!" : "오답입니다. 정답: " + q.choices[q.answer];
+          res.textContent = idx === Number(q.answer) ? "정답입니다!" : "오답 — 정답: " + q.choices[q.answer];
           res.className = idx === Number(q.answer) ? "" : "err";
         };
         div.append(b, " ");

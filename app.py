@@ -1,5 +1,7 @@
 import json
 import os
+import time
+from datetime import datetime
 
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -30,7 +32,7 @@ def index():
 
 @app.get("/api/words")
 def list_words():
-    return jsonify(load_words())
+    return jsonify(list(reversed(load_words())))  # 최신순
 
 
 @app.post("/api/words")
@@ -41,28 +43,33 @@ def add_word():
     if not word or not meaning:
         return jsonify(error="단어와 뜻을 모두 입력하세요."), 400
     words = load_words()
-    new_id = max([w["id"] for w in words], default=0) + 1
-    item = {"id": new_id, "word": word, "meaning": meaning, "examples": ""}
+    item = {
+        "id": str(int(time.time() * 1000)),
+        "word": word,
+        "meaning": meaning,
+        "examples": [],
+        "created_at": datetime.now().isoformat(timespec="seconds"),
+    }
     words.append(item)
     save_words(words)
     return jsonify(item), 201
 
 
-@app.delete("/api/words/<int:word_id>")
+@app.delete("/api/words/<word_id>")
 def delete_word(word_id):
     words = [w for w in load_words() if w["id"] != word_id]
     save_words(words)
     return jsonify(ok=True)
 
 
-@app.post("/api/words/<int:word_id>/example")
-def make_example(word_id):
+@app.post("/api/words/<word_id>/examples")
+def make_examples(word_id):
     words = load_words()
     item = next((w for w in words if w["id"] == word_id), None)
     if item is None:
         return jsonify(error="단어를 찾을 수 없습니다."), 404
     try:
-        item["examples"] = ai.ask(ai.example_prompt(item["word"], item["meaning"]))
+        item["examples"] = ai.parse_examples(ai.ask(ai.example_prompt(item["word"], item["meaning"])))
     except ai.AIError as e:
         return jsonify(error=str(e)), 502
     save_words(words)
@@ -72,10 +79,10 @@ def make_example(word_id):
 @app.post("/api/quiz")
 def make_quiz():
     words = load_words()
-    if not words:
-        return jsonify(error="먼저 단어를 저장하세요."), 400
+    if len(words) < 3:
+        return jsonify(error="퀴즈는 단어를 3개 이상 저장해야 풀 수 있어요."), 400
     try:
-        quiz = ai.parse_quiz(ai.ask(ai.quiz_prompt(words[:10])))
+        quiz = ai.parse_quiz(ai.ask(ai.quiz_prompt(words[-10:])))
     except ai.AIError as e:
         return jsonify(error=str(e)), 502
     return jsonify(quiz)
