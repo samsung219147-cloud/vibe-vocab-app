@@ -3,6 +3,8 @@ import os
 
 from flask import Flask, jsonify, request, send_from_directory
 
+import ai
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, "words.json")
 
@@ -51,6 +53,20 @@ def delete_word(word_id):
     words = [w for w in load_words() if w["id"] != word_id]
     save_words(words)
     return jsonify(ok=True)
+
+
+@app.post("/api/words/<int:word_id>/example")
+def make_example(word_id):
+    words = load_words()
+    item = next((w for w in words if w["id"] == word_id), None)
+    if item is None:
+        return jsonify(error="단어를 찾을 수 없습니다."), 404
+    try:
+        item["examples"] = ai.ask(ai.example_prompt(item["word"], item["meaning"]))
+    except ai.AIError as e:
+        return jsonify(error=str(e)), 502
+    save_words(words)
+    return jsonify(item)
 
 
 if __name__ == "__main__":

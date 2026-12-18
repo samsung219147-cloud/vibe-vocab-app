@@ -20,7 +20,22 @@ async function refresh() {
     del.textContent = "삭제";
     del.className = "del";
     del.onclick = async () => { await api("/api/words/" + w.id, { method: "DELETE" }); refresh(); };
-    li.append(title, " ", del);
+    const exBtn = document.createElement("button");
+    exBtn.textContent = "예문 만들기";
+    exBtn.className = "ex-btn";
+    exBtn.onclick = async () => {
+      exBtn.disabled = true;
+      exBtn.textContent = "만드는 중...";
+      try { await api("/api/words/" + w.id + "/example", { method: "POST" }); refresh(); }
+      catch (err) { $("msg").textContent = err.message; exBtn.disabled = false; exBtn.textContent = "예문 만들기"; }
+    };
+    li.append(title, " ", exBtn, " ", del);
+    if (w.examples) {
+      const ex = document.createElement("div");
+      ex.className = "ex";
+      ex.textContent = w.examples;
+      li.append(ex);
+    }
     ul.append(li);
   }
 }
